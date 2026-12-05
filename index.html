@@ -59,6 +59,9 @@ button:focus-visible{outline:4px solid #1E88E5;outline-offset:3px}
 .age b{display:grid;place-items:center;width:clamp(110px,28vw,170px);aspect-ratio:1;border-radius:50%;background:#fff;border:6px solid #1d2433;font:700 clamp(72px,19vw,118px)/1 Fredoka,sans-serif;color:#1d2433}
 .age svg{width:clamp(150px,40vw,230px);height:auto}
 .agebtn{width:56px;height:56px;border-radius:50%;border:4px solid #1d2433;background:var(--paper);color:#1d2433;font:700 28px/1 Fredoka,sans-serif;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.18);flex:none}
+.write{display:block;width:100%;border:0;border-radius:30px;background:#fff;padding:14px 18px;margin-bottom:18px;box-shadow:0 6px 0 rgba(0,0,0,.2);outline:5px dashed #1d2433;outline-offset:-12px}
+.write:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.write svg{display:block;width:100%;height:auto;max-height:150px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:clamp(14px,3vw,24px)}
 .tile{position:relative;border:0;padding:8px 8px 12px;border-radius:30px;background:var(--c);box-shadow:0 6px 0 rgba(0,0,0,.2);display:grid;gap:8px}
 .tile:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
@@ -95,6 +98,11 @@ button:focus-visible{outline:4px solid #1E88E5;outline-offset:3px}
     <button class="mode" data-m="num" aria-pressed="true" aria-label="Colour by number"><svg viewBox="0 0 96 64" aria-hidden="true"><g stroke-width="5" fill="#fff"><circle cx="18" cy="32" r="14" stroke="#E53935"/><circle cx="48" cy="32" r="14" stroke="#1E88E5"/><circle cx="78" cy="32" r="14" stroke="#FDD835"/></g><g font-size="19" font-weight="700" text-anchor="middle" fill="#111" font-family="Fredoka,sans-serif"><text x="18" y="39">1</text><text x="48" y="39">2</text><text x="78" y="39">3</text></g></svg></button>
     <button class="mode" data-m="free" aria-pressed="false" aria-label="Free colouring"><svg viewBox="0 0 96 64" aria-hidden="true"><path d="M8 40c10-14 20-14 26 0s16 14 24 0 16-14 30 0" fill="none" stroke="#E53935" stroke-width="7" stroke-linecap="round"/><path d="M8 54c10-12 20-12 26 0s16 12 24 0 16-12 30 0" fill="none" stroke="#1E88E5" stroke-width="7" stroke-linecap="round"/><path d="M34 30 70 4c3-2 7 2 4 5L44 38z" fill="#FB8C00" stroke="#111" stroke-width="3" stroke-linejoin="round"/><path d="M33 31c-6 1-9 5-9 10 6 1 12-1 15-6z" fill="#8E24AA" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg></button>
   </div>
+  <button class="write" id="writebtn" aria-label="Write my name and numbers"><svg viewBox="0 0 640 170" aria-hidden="true">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="13" stroke-dasharray="0 26">
+      <path d="M40 140V30l90 110V30" stroke="#E53935"/><path d="M230 30h-70v110h70M160 85h60" stroke="#1E88E5"/><path d="M260 140l45-110 45 110M275 102h60" stroke="#43A047"/>
+      <path d="M415 30v110" stroke="#FB8C00"/><path d="M455 55c5-20 25-27 40-27 22 0 37 14 37 33 0 22-20 38-77 79h80" stroke="#8E24AA"/><path d="M555 45c9-12 22-17 37-17 21 0 36 12 36 30s-16 31-37 31c23 0 40 14 40 34s-18 34-40 34c-18 0-31-7-38-18" stroke="#F06292"/>
+    </g></svg></button>
   <div class="tiles" id="tiles"></div>
  </div>
 </main>
@@ -181,6 +189,46 @@ button:focus-visible{outline:4px solid #1E88E5;outline-offset:3px}
 .cf{position:fixed;top:-20px;width:14px;height:20px;border-radius:4px;z-index:6;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
+<style>
+#trace{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "stage" "pick";background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#trace .bar{grid-area:bar}
+#tstage{grid-area:stage;margin:0 12px;background:#fff;border-radius:28px;box-shadow:0 6px 0 rgba(0,0,0,.16);overflow:hidden;position:relative}
+#tstage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tpick{grid-area:pick;display:grid;gap:10px;padding:12px 12px 16px;justify-items:center}
+.items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,520px)}
+.it{position:relative;min-height:56px;border-radius:18px;border:3px solid #111;background:#fff;color:#111;font:700 28px/1 Fredoka,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.it[aria-pressed=true]{background:#1d2433;color:#fff}
+.it .st{position:absolute;top:-10px;right:-8px;width:28px;height:28px}
+.inks{display:flex;gap:12px;justify-content:center}
+.ink{width:48px;height:48px;border-radius:50%;border:3px solid #111;box-shadow:0 3px 0 rgba(0,0,0,.25);padding:0}
+.ink[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:3px}
+#tnext{background:#43A047;color:#fff;animation:nudge 1s infinite}
+#tnext svg{stroke:#fff}
+.gd{transition:fill .15s}
+.go-pulse{animation:pulse 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (orientation:landscape) and (min-width:640px){
+  #trace{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"bar bar" "stage pick"}
+  #tstage{margin:0 0 14px 14px}
+  #tpick{align-content:center;padding:0 18px 14px;width:min(40vw,300px)}
+  .items{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .inks{flex-wrap:wrap}
+}
+</style>
+<section id="trace" hidden>
+  <div class="bar">
+    <button class="ibtn" id="wback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/></svg></button>
+    <span style="flex:1"></span>
+    <button class="ibtn" id="tdemo" aria-label="Show me how"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="ibtn" id="tclear" aria-label="Try again"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
+    <button class="ibtn" id="tnext" aria-label="Next" hidden><svg viewBox="0 0 24 24"><path d="M4 12h15"/><path d="M13 5l7 7-7 7"/></svg></button>
+  </div>
+  <div id="tstage"></div>
+  <div id="tpick">
+    <div class="items" id="titems" role="group" aria-label="What to write"></div>
+    <div class="inks" id="tinks" role="group" aria-label="Crayon colour"></div>
+  </div>
+</section>
+
 <div class="ovl" id="ask" hidden>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="askT">
     <h3 id="askT">Start again?</h3>
@@ -281,7 +329,7 @@ function showTheme(t) {
   $('grid').querySelectorAll('.card').forEach(c => paint(c.querySelector('svg'), +c.dataset.i));
   show('theme');
 }
-function show(v) { ['ages', 'home', 'theme', 'play'].forEach(x => $(x).hidden = x !== v); scrollTo(0, 0); }
+function show(v) { ['ages', 'home', 'theme', 'play', 'trace'].forEach(x => $(x).hidden = x !== v); scrollTo(0, 0); }
 const CANDLE = (k, c) => `<svg viewBox="0 0 230 120" aria-hidden="true"><rect x="20" y="62" width="190" height="50" rx="12" fill="#fff" stroke="#111" stroke-width="5"/><path d="M20 78 q24 18 48 0 q24 18 47 0 q24 18 48 0 q24 18 47 0" fill="none" stroke="#111" stroke-width="4"/>${Array.from({length: k}, (_, i) => { const x = 115 + (i - (k - 1) / 2) * 36; return `<rect x="${x - 7}" y="24" width="14" height="38" rx="4" fill="${c}" stroke="#111" stroke-width="4"/><path d="M${x} 4 C${x + 7} 13 ${x + 9} 17 ${x + 9} 20 C${x + 9} 25 ${x + 5} 27 ${x} 27 C${x - 5} 27 ${x - 9} 25 ${x - 9} 20 C${x - 9} 17 ${x - 7} 13 ${x} 4 Z" fill="#FDD835" stroke="#111" stroke-width="3"/>`; }).join('')}</svg>`;
 function showAges() {
   $('agegrid').innerHTML = AGES.map(([a, c]) => `<button class="age" data-a="${a}" style="--c:${c}" aria-label="Age ${a}"><b>${a}</b>${CANDLE(a, ['#E53935', '#1E88E5', '#8E24AA'][a - 3])}</button>`).join('');
@@ -299,6 +347,8 @@ function route(h) {
   if (m) { age = +m[1]; return showHome(); }
   m = /^a([345])-([a-z]+)$/.exec(h);
   if (m && TH(m[2])) { age = +m[1]; return showTheme(m[2]); }
+  m = /^write-([a-z0-9]+)$/.exec(h);
+  if (m && TITEMS.some(t => t.id === m[1])) return showTrace(m[1]);
   if (h.startsWith('p-') && byId(h.slice(2)) >= 0) { age = PAGES[byId(h.slice(2))].age; return open(byId(h.slice(2))); }
   routed = ''; showAges();
 }
@@ -556,6 +606,133 @@ function cheer() {
 }
 $('yayHome').addEventListener('click', () => { $('yay').hidden = true; go(`a${age}-${PAGES[cur].theme}`); });
 $('yayNext').addEventListener('click', () => { $('yay').hidden = true; const L = inTheme(PAGES[cur].theme); const k = L.findIndex(([p, i]) => i === cur); go('p-' + L[(k + 1) % L.length][0].id); });
+
+/* ================= WRITING PRACTICE (tracing) ================= */
+const GLYPH = {
+  N: ['M150,650 L150,150', 'M150,150 L450,650', 'M450,650 L450,150'],
+  E: ['M170,150 L170,650', 'M170,150 L440,150', 'M170,400 L400,400', 'M170,650 L440,650'],
+  A: ['M300,150 L140,650', 'M300,150 L460,650', 'M205,450 L395,450'],
+  '1': ['M300,150 L300,650'],
+  '2': ['M165,260 C175,170 245,145 300,145 C375,145 435,195 435,265 C435,340 360,400 165,650 L445,650'],
+  '3': ['M170,215 C200,165 250,145 300,145 C375,145 425,190 425,255 C425,330 365,390 290,395 C375,395 440,450 440,525 C440,605 375,655 295,655 C235,655 185,630 160,590']
+};
+const TITEMS = [{id: 'n', t: 'N'}, {id: 'e', t: 'E'}, {id: 'a', t: 'A'}, {id: 'nea', t: 'NEA'}, {id: '1', t: '1'}, {id: '2', t: '2'}, {id: '3', t: '3'}, {id: '123', t: '123'}];
+const INKS = ['#E53935', '#1E88E5', '#43A047', '#8E24AA'];
+const SP = 30, TOL = 44;
+let T = null;
+S.traced = S.traced || {};
+function showTrace(id) {
+  const item = TITEMS.find(t => t.id === id) || TITEMS[0];
+  S.lastTrace = item.id; save();
+  show('trace');
+  $('titems').innerHTML = TITEMS.map(t => `<button class="it" data-id="${t.id}" aria-pressed="${t.id === item.id}" aria-label="${t.t.split('').join(' ')}">${S.traced[t.id] ? `<svg class="st" viewBox="0 0 100 100" aria-hidden="true"><path d="${STARP}" fill="#FDD835" stroke="#111" stroke-width="7" stroke-linejoin="round"/></svg>` : ''}${t.t}</button>`).join('');
+  const ink = S.ink || INKS[0];
+  $('tinks').innerHTML = INKS.map(c => `<button class="ink" data-c="${c}" style="background:${c}" aria-pressed="${c === ink}" aria-label="crayon"></button>`).join('');
+  const chars = item.t.split(''), n = chars.length, W = n === 1 ? 600 : 420 * n + 60;
+  let g = '';
+  chars.forEach((ch, i) => {
+    const dx = n === 1 ? 0 : i * 420 - 60;
+    GLYPH[ch].forEach((d, k) => { g += `<path class="gp" data-k="${k}" d="${d}" transform="translate(${dx} 0)" fill="none" stroke="none"/>`; });
+  });
+  $('tstage').innerHTML = `<svg viewBox="0 0 ${W} 800" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Trace ${item.t.split('').join(' ')}">
+    <line x1="20" y1="150" x2="${W - 20}" y2="150" stroke="#BBDEFB" stroke-width="4" stroke-dasharray="16 14"/>
+    <line x1="20" y1="650" x2="${W - 20}" y2="650" stroke="#90CAF9" stroke-width="6"/>
+    ${g}<g id="tdots"></g><g id="tink"></g><g id="tstart"></g><circle id="tfinger" r="26" fill="#FB8C00" fill-opacity=".75" stroke="#111" stroke-width="4" cx="-100" cy="-100"/></svg>`;
+  const svg = $('tstage').firstChild;
+  const dots = [], strokes = [];
+  let dh = '', sh = '', num = 0;
+  [...svg.querySelectorAll('.gp')].forEach(p => {
+    const dx = +p.getAttribute('transform').match(/translate\(([-\d.]+)/)[1];
+    const L = p.getTotalLength(), cnt = Math.max(2, Math.round(L / SP)), st = {pts: [], p, dx};
+    for (let i = 0; i <= cnt; i++) {
+      const q = p.getPointAtLength(L * i / cnt), dot = {x: q.x + dx, y: q.y, on: false, s: strokes.length};
+      dots.push(dot); st.pts.push(dot);
+      dh += `<circle class="gd" data-s="${strokes.length}" cx="${dot.x.toFixed(1)}" cy="${dot.y.toFixed(1)}" r="11" fill="#B0BEC5"/>`;
+    }
+    strokes.push(st);
+    let s0 = st.pts[0]; num = +p.dataset.k + 1;
+    if (strokes.slice(0, -1).some(o => o.dx === dx && Math.hypot(o.mk.x - s0.x, o.mk.y - s0.y) < 50)) { const q = p.getPointAtLength(Math.min(L * .5, 62)); s0 = {x: q.x + dx, y: q.y}; }
+    st.mk = s0;
+    sh += `<g class="go-pulse"><circle cx="${s0.x.toFixed(1)}" cy="${s0.y.toFixed(1)}" r="24" fill="#43A047" stroke="#111" stroke-width="4"/><text x="${s0.x.toFixed(1)}" y="${(s0.y + 10).toFixed(1)}" text-anchor="middle" font-size="28" font-weight="700" font-family="Fredoka,sans-serif" fill="#fff">${num}</text></g>`;
+  });
+  svg.querySelector('#tdots').innerHTML = dh; svg.querySelector('#tstart').innerHTML = sh;
+  const els = [...svg.querySelectorAll('#tdots circle')];
+  dots.forEach((d, i) => d.el = els[i]);
+  T = {item, svg, dots, strokes, done: false, ptr: null, demo: 0};
+  $('tnext').hidden = true;
+  setTimeout(() => { if (T && T.item === item && !T.touched) demo(); }, 450);
+}
+function tPoint(e) { const pt = T.svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(T.svg.getScreenCTM().inverse()); }
+function tCover(p) {
+  const ink = S.ink || INKS[0];
+  for (const d of T.dots) if (!d.on && (d.x - p.x) ** 2 + (d.y - p.y) ** 2 < TOL * TOL) { d.on = true; d.el.setAttribute('fill', ink); }
+}
+function tCheck() {
+  if (T.done) return;
+  const all = T.dots.filter(d => d.on).length / T.dots.length;
+  const each = T.strokes.every(s => s.pts.filter(d => d.on).length / s.pts.length >= .7);
+  if (all >= .88 && each) {
+    T.done = true; S.traced[T.item.id] = true; save();
+    T.dots.forEach(d => d.el.setAttribute('fill', '#FDD835'));
+    T.svg.querySelector('#tstart').innerHTML = '';
+    tada(); buzz(60); confetti();
+    const b = $('titems').querySelector(`[data-id="${T.item.id}"]`);
+    if (b && !b.querySelector('.st')) b.insertAdjacentHTML('afterbegin', `<svg class="st" viewBox="0 0 100 100" aria-hidden="true"><path d="${STARP}" fill="#FDD835" stroke="#111" stroke-width="7" stroke-linejoin="round"/></svg>`);
+    $('tnext').hidden = false;
+  }
+}
+$('tstage').addEventListener('pointerdown', e => {
+  if (!T || T.ptr !== null) return;
+  e.preventDefault(); try { $('tstage').setPointerCapture(e.pointerId); } catch (er) {}
+  T.touched = true; stopDemo();
+  const p = tPoint(e), el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  el.setAttribute('fill', 'none'); el.setAttribute('stroke', S.ink || INKS[0]); el.setAttribute('stroke-width', '34');
+  el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round'); el.setAttribute('stroke-opacity', '.85');
+  T.ptr = e.pointerId; T.d = `M${p.x.toFixed(1)} ${p.y.toFixed(1)} L${p.x.toFixed(1)} ${p.y.toFixed(1)}`; T.el = el; el.setAttribute('d', T.d);
+  T.svg.querySelector('#tink').appendChild(el); tCover(p);
+});
+$('tstage').addEventListener('pointermove', e => {
+  if (!T || e.pointerId !== T.ptr) return;
+  const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of (list.length ? list : [e])) { const p = tPoint(ev); T.d += ` L${p.x.toFixed(1)} ${p.y.toFixed(1)}`; tCover(p); }
+  T.el.setAttribute('d', T.d);
+});
+function tEnd(e) { if (!T || e.pointerId !== T.ptr) return; T.ptr = null; tCheck(); }
+$('tstage').addEventListener('pointerup', tEnd);
+$('tstage').addEventListener('pointercancel', tEnd);
+function stopDemo() { if (T) { T.demo++; const f = T.svg.querySelector('#tfinger'); if (f) { f.setAttribute('cx', -100); f.setAttribute('cy', -100); } } }
+function demo() {
+  if (!T) return;
+  stopDemo(); const run = T.demo, f = T.svg.querySelector('#tfinger');
+  let si = 0, t0 = null;
+  const step = ts => {
+    if (!T || T.demo !== run) return;
+    if (si >= T.strokes.length) { f.setAttribute('cx', -100); f.setAttribute('cy', -100); return; }
+    if (t0 === null) t0 = ts;
+    const s = T.strokes[si], L = s.p.getTotalLength(), dur = 500 + L * 1.6, k = Math.min(1, (ts - t0) / dur);
+    const q = s.p.getPointAtLength(L * k);
+    f.setAttribute('cx', q.x + s.dx); f.setAttribute('cy', q.y);
+    if (k >= 1) { si++; t0 = ts + 250; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function confetti() {
+  const cols = Object.values(COL);
+  for (let k = 0; k < 60; k++) {
+    const d = document.createElement('div'); d.className = 'cf';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = cols[k % cols.length];
+    d.style.animationDuration = (1.8 + Math.random() * 1.8) + 's'; d.style.animationDelay = Math.random() * .5 + 's';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 4500);
+  }
+}
+$('writebtn').addEventListener('click', () => { pop(); go('write-' + (S.lastTrace || 'n')); });
+$('titems').addEventListener('click', e => { const b = e.target.closest('.it'); if (b) { pop(); go('write-' + b.dataset.id); } });
+$('tinks').addEventListener('click', e => { const b = e.target.closest('.ink'); if (!b) return; S.ink = b.dataset.c; save(); pop(); $('tinks').querySelectorAll('.ink').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('wback').addEventListener('click', () => go('age' + age));
+$('tdemo').addEventListener('click', () => { pop(); demo(); });
+$('tclear').addEventListener('click', () => { boop(); routed = ''; showTrace(T.item.id); });
+$('tnext').addEventListener('click', () => { pop(); const i = TITEMS.findIndex(t => t.id === T.item.id); go('write-' + TITEMS[(i + 1) % TITEMS.length].id); });
 
 drawSnd(); route();
 }
