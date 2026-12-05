@@ -129,14 +129,27 @@ button:focus-visible{outline:4px solid #1E88E5;outline-offset:3px}
 .sw[aria-pressed=true]{transform:scale(1.14);outline:5px solid var(--ink);outline-offset:4px}
 .sw.nudge{animation:nudge .6s 2}
 @keyframes nudge{30%{transform:scale(1.25) translateY(-8px)}}
-.pal.free,.pal.many{gap:12px}.pal.free .sw,.pal.many .sw{--s:clamp(54px,14vw,84px)}
+.pal.many{gap:12px}.pal.many .sw{--s:clamp(54px,14vw,84px)}
+.pal.free{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;padding:10px 10px 14px}
+.tools{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.tl{width:60px;height:52px;border-radius:18px;border:3px solid #111;background:#fff;color:#111;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.2);padding:0}
+.tl svg{width:34px;height:34px;fill:none;stroke:#111;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tl[aria-pressed=true]{background:#1d2433;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35)}.tl[aria-pressed=true] svg{stroke:#fff}
+.tl i{display:block;border-radius:50%;background:currentColor}
+.tools .gap{width:8px}
+.cols{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,var(--c));grid-auto-columns:var(--c);--c:clamp(44px,11.5vw,58px);gap:9px;overflow-x:auto;padding:6px 6px 8px;scroll-snap-type:x proximity;justify-content:start;scrollbar-width:thin}
+.cols .sw{--s:var(--c);border-width:3px;box-shadow:0 3px 0 rgba(0,0,0,.25);scroll-snap-align:start}
+.cols .sw[aria-pressed=true]{transform:scale(1.08);outline-width:4px;outline-offset:2px}
 @media (orientation:landscape) and (min-width:640px){
   #play{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"bar bar" "stage pal"}
   #stage{margin:0 0 14px 14px}
   .pal{flex-direction:column;flex-wrap:nowrap;padding:0 22px 14px;justify-content:center}
   .sw{--s:clamp(60px,min(12vh,11vw),92px)}
-  .pal.free,.pal.many{display:grid;grid-template-columns:repeat(2,auto);align-content:center;padding:0 16px 14px}
-  .pal.free .sw,.pal.many .sw{--s:clamp(50px,min(10vh,8vw),80px)}
+  .pal.many{display:grid;grid-template-columns:repeat(2,auto);align-content:center;padding:0 16px 14px}
+  .pal.many .sw{--s:clamp(50px,min(10vh,8vw),80px)}
+  .pal.free{flex-direction:column;justify-content:flex-start;padding:0 12px 14px;width:min(40vw,250px);min-height:0}
+  .pal.free .tools{flex-wrap:wrap}
+  .cols{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(3,var(--c));grid-auto-rows:var(--c);overflow-x:hidden;overflow-y:auto;min-height:0;flex:1;justify-content:center;--c:clamp(40px,min(7.5vh,5vw),56px)}
 }
 </style>
 <section id="play" hidden>
@@ -189,14 +202,23 @@ const PAGES = [{"id":"the-car","theme":"go","name":"The Car","keys":["1","2","3"
 const THEMES = [['go','Things That Go','#E53935'],['sky','Space & Sky','#1E88E5'],['food','Yummy Food','#FB8C00'],['party','Party & Toys','#8E24AA'],['garden','Garden & Home','#43A047'],['beach','Beach & Sea','#00ACC1'],['animals','Animals','#8D5A3B']];
 const COL = {1:'#E53935',2:'#1E88E5',3:'#FDD835',4:'#43A047',5:'#FB8C00',6:'#8E24AA',7:'#F06292',8:'#8D5A3B'};
 const NAME = {1:'red',2:'blue',3:'yellow',4:'green',5:'orange',6:'purple',7:'pink',8:'brown'};
+const FREE = [['#E53935','red'],['#B71C1C','dark red'],['#F06292','pink'],['#F8BBD0','light pink'],['#FB8C00','orange'],['#FFB74D','light orange'],
+  ['#FDD835','yellow'],['#FFF176','light yellow'],['#43A047','green'],['#1B5E20','dark green'],['#9CCC65','light green'],['#00ACC1','teal'],
+  ['#4DD0E1','aqua'],['#1E88E5','blue'],['#0D47A1','navy'],['#90CAF9','sky blue'],['#8E24AA','purple'],['#CE93D8','lilac'],
+  ['#8D5A3B','brown'],['#D7A86E','tan'],['#F5CBA7','peach'],['#9E9E9E','grey'],['#212121','black']];
+const SIZES = {s: 10, m: 22, l: 42};
+const cv = v => typeof v === 'number' ? COL[v] : v;
+const strokeSvg = s => `<path d="${s.d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const layered = (body, strokes) => `<g class="l1">${body}</g><g class="l2">${(strokes || []).map(strokeSvg).join('')}</g><g class="l3">${body.replace(/class="r" fill="#fff"/g, 'fill="none"')}</g>`;
 const VB = '30 160 734 920';
 const KEY = 'colour-fun-v2';
 const AGES = [[3, '#FF7043'], [4, '#42A5F5'], [5, '#66BB6A']];
 let age = 3;
 const $ = id => document.getElementById(id);
 
-let S = {mode:'num', fills:{}, done:{}, sound:true};
+let S = {mode:'num', fills:{}, done:{}, strokes:{}, sound:true, tool:'fill', size:'m'};
 try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) S = Object.assign(S, v); } catch (e) {}
+S.strokes = S.strokes || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const fk = i => S.mode + ':' + PAGES[i].id;
 const isNum = () => S.mode === 'num';
@@ -230,7 +252,7 @@ const repOf = t => age === 3 ? byId(REP3[t]) : PAGES.findIndex(p => p.age === ag
 const byId = id => PAGES.findIndex(p => p.id === id);
 function paint(svg, i) {
   const f = S.fills[fk(i)] || {};
-  svg.querySelectorAll('.r').forEach((el, j) => el.setAttribute('fill', f[j] ? COL[f[j]] : '#fff'));
+  svg.querySelectorAll('.r').forEach((el, j) => el.setAttribute('fill', f[j] ? cv(f[j]) : '#fff'));
 }
 const colourIn = p => p.body.replace(/class="r" fill="#fff"/g, (() => { let j = 0; return () => `class="r" fill="${p.need[j] ? COL[p.need[j]] : '#fff'}"` + ((j++), ''); })());
 const picSvg = (p, coloured) => `<svg class="pic" viewBox="${VB}" aria-hidden="true">${coloured ? colourIn(p) : p.body}</svg>`;
@@ -255,7 +277,7 @@ function showTheme(t) {
   $('tbadge').innerHTML = `<span>${picSvg(PAGES[repOf(id)], true)}</span>`;
   $('tbadge').setAttribute('aria-label', nm);
   $('grid').innerHTML = inTheme(id).map(([p, i]) => { const d = isNum() && S.done[p.id];
-    return `<button class="card" data-i="${i}" aria-label="${p.name}${d ? ', finished' : ''}">${d ? STAR : ''}${picSvg(p)}</button>`; }).join('');
+    return `<button class="card" data-i="${i}" aria-label="${p.name}${d ? ', finished' : ''}">${d ? STAR : ''}${isNum() ? picSvg(p) : `<svg class="pic" viewBox="${VB}" aria-hidden="true">${layered(p.body, S.strokes[S.mode + ':' + p.id])}</svg>`}</button>`; }).join('');
   $('grid').querySelectorAll('.card').forEach(c => paint(c.querySelector('svg'), +c.dataset.i));
   show('theme');
 }
@@ -322,10 +344,10 @@ function open(i) {
   $('finish').hidden = num;
   show('play');
   const st = $('stage');
-  st.innerHTML = `<svg viewBox="${VB}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Colouring page: ${p.name}"><g id="zg">${p.body}<g id="lbs"></g></g></svg>`;
+  st.innerHTML = `<svg viewBox="${VB}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Colouring page: ${p.name}"><g id="zg">${num ? p.body : layered(p.body, S.strokes[fk(i)])}<g id="lbs"></g></g></svg>`;
   zoomReset();
   const svg = st.firstChild;
-  shapes = [...svg.querySelectorAll('.r')];
+  shapes = [...svg.querySelectorAll(num ? '.r' : '.l1 .r')];
   shapes.forEach(el => el.need = 0);
   const g = svg.querySelector('#lbs');
   if (num) g.innerHTML = p.labels.map(([x, y, n, r]) => { r = r || p.lr || 24;
@@ -337,16 +359,36 @@ function open(i) {
     lb.s = j;
     if (j >= 0) shapes[j].need = n;
   });
-  const keys = num ? p.keys.map(Number) : [1, 2, 3, 4, 5, 6, 7, 8];
-  $('pal').className = 'pal' + (num ? (keys.length > 4 ? ' many' : '') : ' free');
-  $('pal').innerHTML = keys.map(k =>
-    `<button class="sw" data-n="${k}" style="background:${COL[k]}" aria-label="${NAME[k]}${num ? ', number ' + k : ''}" aria-pressed="false">${num ? `<span>${k}</span>` : ''}</button>`).join('') +
-    (num ? '' : `<button class="sw" data-n="0" style="background:#fff" aria-label="rubber" aria-pressed="false">${ERASE}</button>`);
-  paint(svg, i); pick(keys[0], true); refresh();
+  if (num) {
+    const keys = p.keys.map(Number);
+    $('pal').className = 'pal' + (keys.length > 4 ? ' many' : '');
+    $('pal').innerHTML = keys.map(k =>
+      `<button class="sw" data-n="${k}" style="background:${COL[k]}" aria-label="${NAME[k]}, number ${k}" aria-pressed="false"><span>${k}</span></button>`).join('');
+    paint(svg, i); pick(keys[0], true);
+  } else {
+    $('pal').className = 'pal free';
+    $('pal').innerHTML = `<div class="tools" role="group" aria-label="Colouring tool">
+      <button class="tl" data-tool="fill" aria-label="Fill a shape">${BUCKET}</button>
+      <button class="tl" data-tool="brush" aria-label="Paint brush">${BRUSH}</button>
+      <span class="gap"></span>
+      ${['s', 'm', 'l'].map(z => `<button class="tl sz" data-size="${z}" aria-label="Brush size ${z}"><i style="width:${{s: 8, m: 16, l: 26}[z]}px;height:${{s: 8, m: 16, l: 26}[z]}px"></i></button>`).join('')}
+    </div><div class="cols">${FREE.map(([c, nm]) => `<button class="sw" data-c="${c}" style="background:${c}" aria-label="${nm}" aria-pressed="false"></button>`).join('')}<button class="sw" data-c="erase" style="background:#fff" aria-label="rubber" aria-pressed="false">${ERASE}</button></div>`;
+    paint(svg, i); pick(FREE[0][0], true); setTool(S.tool || 'fill', true);
+  }
+  refresh();
 }
+const BUCKET = '<svg viewBox="0 0 24 24"><path d="M5 11l7-7 7 7-7 7z"/><path d="M5 11h14"/><path d="M20 14c0 2-1.2 3.5-1.2 4.6a1.2 1.2 0 0 0 2.4 0C21.2 17.5 20 16 20 14z" fill="currentColor"/></svg>';
+const BRUSH = '<svg viewBox="0 0 24 24"><path d="M14 4l6 6-8 8-6-6z"/><path d="M6 12c-2 0-3 1.5-3 3.5S2 19 2 19s3.5 0 5-.8 2.5-2.2 1.8-4.2"/></svg>';
+function setTool(t, quiet) {
+  S.tool = t; save();
+  $('pal').querySelectorAll('.tl[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t));
+  $('pal').querySelectorAll('.tl.sz').forEach(b => { b.hidden = t !== 'brush'; b.setAttribute('aria-pressed', b.dataset.size === (S.size || 'm')); });
+  if (!quiet) pop();
+}
+const swVal = b => b.dataset.n !== undefined ? +b.dataset.n : b.dataset.c;
 function pick(n, quiet) {
   sel = n;
-  $('pal').querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === n));
+  $('pal').querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', swVal(b) === n));
   if (!quiet) { pop(); buzz(); }
   refresh();
 }
@@ -361,7 +403,7 @@ function refresh() {
 function setFill(j, n) {
   const k = fk(cur), f = S.fills[k] = S.fills[k] || {};
   if (n) f[j] = n; else delete f[j];
-  shapes[j].setAttribute('fill', n ? COL[n] : '#fff');
+  shapes[j].setAttribute('fill', n ? cv(n) : '#fff');
 }
 function finished() {
   const f = S.fills[fk(cur)] || {};
@@ -373,15 +415,21 @@ function nope(j, need) {
   const sw = $('pal').querySelector(`.sw[data-n="${need}"]`);
   if (sw) { sw.classList.remove('nudge'); void sw.offsetWidth; sw.classList.add('nudge'); }
 }
-$('pal').addEventListener('click', e => { const b = e.target.closest('.sw'); if (b) pick(+b.dataset.n); });
+$('pal').addEventListener('click', e => {
+  const b = e.target.closest('.sw'); if (b) return pick(swVal(b));
+  const t = e.target.closest('.tl'); if (!t) return;
+  if (t.dataset.tool) setTool(t.dataset.tool);
+  else { S.size = t.dataset.size; save(); setTool('brush'); }
+});
 function fillAt(el) {
   if (!el) return;
   const j = shapes.indexOf(el), f = S.fills[fk(cur)] || {};
   if (j < 0) return;
   if (isNum() && el.need && el.need !== sel) { nope(j, el.need); return; }
-  if ((f[j] || 0) === sel) return;
-  undo.push([j, f[j] || 0]);
-  setFill(j, sel); pop(); buzz(); refresh();
+  const v = isNum() ? sel : (sel === 'erase' ? 0 : sel);
+  if ((f[j] || 0) === v) return;
+  undo.push({t: 'f', j, p: f[j] || 0});
+  setFill(j, v); pop(); buzz(); refresh();
   if (isNum()) {
     const id = PAGES[cur].id;
     if (finished() && !S.done[id]) { S.done[id] = true; setTimeout(cheer, 350); }
@@ -408,8 +456,11 @@ $('stage').addEventListener('pointerdown', e => {
   e.preventDefault();
   try { $('stage').setPointerCapture(e.pointerId); } catch (er) {}
   ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
-  if (ptrs.size === 1) gest = {tap: true, x0: e.clientX, y0: e.clientY, el: e.target.closest && e.target.closest('.r'), Z0: {...Z}, p0: toVB(e.clientX, e.clientY)};
-  else if (ptrs.size === 2) { const t = two(); const c = toVB(t.cx, t.cy); gest = {tap: false, pinch: true, d0: t.d, Z0: {...Z}, wx: (c.x - Z.tx) / Z.k, wy: (c.y - Z.ty) / Z.k}; }
+  if (ptrs.size === 1) {
+    gest = {tap: true, x0: e.clientX, y0: e.clientY, el: e.target.closest && e.target.closest('.r'), Z0: {...Z}, p0: toVB(e.clientX, e.clientY)};
+    if (!isNum() && S.tool === 'brush') startStroke(e);
+  } else if (ptrs.size === 2) {
+    cancelStroke(); const t = two(); const c = toVB(t.cx, t.cy); gest = {tap: false, pinch: true, d0: t.d, Z0: {...Z}, wx: (c.x - Z.tx) / Z.k, wy: (c.y - Z.ty) / Z.k}; }
 });
 $('stage').addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId) || !gest) return;
@@ -418,6 +469,8 @@ $('stage').addEventListener('pointermove', e => {
     const t = two(), c = toVB(t.cx, t.cy);
     Z.k = Math.min(5, Math.max(1, gest.Z0.k * t.d / gest.d0));
     Z.tx = c.x - gest.wx * Z.k; Z.ty = c.y - gest.wy * Z.k; zoomApply();
+  } else if (gest.stroke && ptrs.size === 1) {
+    moveStroke(e);
   } else if (ptrs.size === 1 && !gest.pinch) {
     const dx = e.clientX - gest.x0, dy = e.clientY - gest.y0;
     if (Math.hypot(dx, dy) > 12) gest.tap = false;
@@ -427,7 +480,8 @@ $('stage').addEventListener('pointermove', e => {
 function ptrEnd(e) {
   if (!ptrs.has(e.pointerId)) return;
   ptrs.delete(e.pointerId);
-  if (gest && gest.tap && ptrs.size === 0 && e.type === 'pointerup') fillAt(gest.el);
+  if (gest && gest.stroke) { if (ptrs.size === 0 && e.type === 'pointerup') endStroke(); else cancelStroke(); }
+  else if (gest && gest.tap && ptrs.size === 0 && e.type === 'pointerup') fillAt(gest.el);
   if (ptrs.size === 0) gest = null;
   else if (gest) gest.tap = false;
 }
@@ -438,15 +492,47 @@ $('stage').addEventListener('wheel', e => {
   Z.k = Math.min(5, Math.max(1, Z.k * (e.deltaY < 0 ? 1.15 : 1 / 1.15))); Z.tx = c.x - wx * Z.k; Z.ty = c.y - wy * Z.k; zoomApply();
 }, {passive: false});
 $('unzoom').addEventListener('click', zoomReset);
+const L2 = () => $('stage').querySelector('.l2');
+function toLocal(e) {
+  const zg = $('zg'), svg = $('stage').firstChild, pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(zg.getScreenCTM().inverse());
+}
+const r1 = n => Math.round(n * 10) / 10;
+function startStroke(e) {
+  const p = toLocal(e), w = r1((SIZES[S.size] || 22) / Z.k), c = sel === 'erase' ? '#FFFFFF' : sel;
+  const el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const d = `M${r1(p.x)} ${r1(p.y)} L${r1(p.x)} ${r1(p.y)}`;
+  el.setAttribute('d', d); el.setAttribute('fill', 'none'); el.setAttribute('stroke', c); el.setAttribute('stroke-width', w);
+  el.setAttribute('stroke-linecap', 'round'); el.setAttribute('stroke-linejoin', 'round');
+  L2().appendChild(el);
+  gest.tap = false; gest.stroke = {el, d, c, w, lx: p.x, ly: p.y};
+}
+function moveStroke(e) {
+  const s = gest.stroke, list = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of (list.length ? list : [e])) {
+    const p = toLocal(ev);
+    if (Math.hypot(p.x - s.lx, p.y - s.ly) < 2 / Z.k) continue;
+    s.d += ` L${r1(p.x)} ${r1(p.y)}`; s.lx = p.x; s.ly = p.y;
+  }
+  s.el.setAttribute('d', s.d);
+}
+function endStroke() {
+  const s = gest.stroke, k = fk(cur);
+  (S.strokes[k] = S.strokes[k] || []).push({c: s.c, w: s.w, d: s.d});
+  undo.push({t: 's'}); save();
+}
+function cancelStroke() { if (gest && gest.stroke) { gest.stroke.el.remove(); gest.stroke = null; } }
 $('undo').addEventListener('click', () => {
   const u = undo.pop(); if (!u) return;
-  setFill(u[0], u[1]); save(); refresh(); boop();
+  if (u.t === 's') { const l = S.strokes[fk(cur)]; if (l) l.pop(); const g = L2(); if (g && g.lastChild) g.lastChild.remove(); }
+  else setFill(u.j, u.p);
+  save(); refresh(); boop();
 });
 $('finish').addEventListener('click', cheer);
 $('again').addEventListener('click', () => { $('ask').hidden = false; $('askNo').focus(); });
 $('askNo').addEventListener('click', () => { $('ask').hidden = true; });
 $('askYes').addEventListener('click', () => {
-  delete S.fills[fk(cur)]; if (isNum()) delete S.done[PAGES[cur].id]; undo = []; save();
+  delete S.fills[fk(cur)]; delete S.strokes[fk(cur)]; if (L2()) L2().innerHTML = ''; if (isNum()) delete S.done[PAGES[cur].id]; undo = []; save();
   shapes.forEach(el => el.setAttribute('fill', '#fff'));
   $('ask').hidden = true; refresh();
 });

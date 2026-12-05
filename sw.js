@@ -1,7 +1,7 @@
 /* Colour Fun service worker.
    Page: network first (newest version whenever there is signal), cached copy when offline.
    Everything else: cached copy first. Bump VERSION with each release. */
-const VERSION = 'colour-fun-v2';
+const VERSION = 'colour-fun-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/fredoka-latin-500-normal.woff2', './fonts/fredoka-latin-600-normal.woff2', './fonts/fredoka-latin-700-normal.woff2'];
 
