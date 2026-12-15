@@ -25,8 +25,15 @@
    PICTURE: the colouring page itself, as big as the screen allows.
    COLOUR and TYPE: sunny yellow ground, white paper, the crayon colours; Fredoka throughout.
    LAYOUT: mode switch, theme chips, picture shelves by theme; colouring = bar, page, big crayons. */
-:root{color-scheme:light dark;--bg:light-dark(#ffd54a,#14294d);--ink:light-dark(#1d2433,#f4f1e8);--soft:light-dark(#ffe58a,#1d3964);--paper:#fff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#ffd54a;--ink:#1d2433;--soft:#ffe58a;--paper:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#14294d;--ink:#f4f1e8;--soft:#1d3964}}
+:root[data-theme=light]{color-scheme:light;--bg:#ffd54a;--ink:#1d2433;--soft:#ffe58a}:root[data-theme=dark]{color-scheme:dark;--bg:#14294d;--ink:#f4f1e8;--soft:#1d3964}
+/* Older tablets (Chrome before ~87) lack flex gap: give rows plain margins instead */
+@supports not (inset:0){
+  .top>*+*,.bar>*+*,.tbar>*+*,.tools>*+*,.inks>*+*,.row>*+*{margin-left:12px}
+  .pal:not(.free) .sw{margin:6px 8px}.stars svg{margin:0 1px}.pal.free .tools{margin-bottom:10px}
+  .modes>*,.tiles>*,.grid>*,.agegrid>*{min-height:1px}
+}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Fredoka,"Nunito","Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -56,7 +63,7 @@ button:focus-visible{outline:4px solid #1E88E5;outline-offset:3px}
 .agegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:clamp(14px,3vw,26px);margin-top:10px}
 .age{border:0;border-radius:34px;padding:18px 12px 14px;background:var(--c);box-shadow:0 7px 0 rgba(0,0,0,.22);display:grid;justify-items:center;gap:6px}
 .age:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
-.age b{display:grid;place-items:center;width:clamp(110px,28vw,170px);aspect-ratio:1;border-radius:50%;background:#fff;border:6px solid #1d2433;font:700 clamp(72px,19vw,118px)/1 Fredoka,sans-serif;color:#1d2433}
+.age b{display:grid;place-items:center;width:clamp(110px,28vw,170px);height:clamp(110px,28vw,170px);aspect-ratio:1;border-radius:50%;background:#fff;border:6px solid #1d2433;font:700 clamp(72px,19vw,118px)/1 Fredoka,sans-serif;color:#1d2433}
 .age svg{width:clamp(150px,40vw,230px);height:auto}
 .agebtn{width:56px;height:56px;border-radius:50%;border:4px solid #1d2433;background:var(--paper);color:#1d2433;font:700 28px/1 Fredoka,sans-serif;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.18);flex:none}
 .write{display:block;width:100%;border:0;border-radius:30px;background:#fff;padding:14px 18px;margin-bottom:18px;box-shadow:0 6px 0 rgba(0,0,0,.2);outline:5px dashed #1d2433;outline-offset:-12px}
@@ -118,11 +125,11 @@ button:focus-visible{outline:4px solid #1E88E5;outline-offset:3px}
 </main>
 
 <style>
-#play{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "stage" "pal";background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#play{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "stage" "pal";background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .bar{grid-area:bar;display:flex;align-items:center;gap:10px;padding:10px 14px}
 .bar h2{flex:1;margin:0;font-size:clamp(18px,5vw,24px);font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stage{grid-area:stage;margin:0 12px;background:var(--paper);border-radius:28px;box-shadow:0 6px 0 rgba(0,0,0,.16);overflow:hidden;position:relative}
-#stage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#stage svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none}
 #stage svg *{pointer-events:none}
 #stage svg .r{pointer-events:all;transition:fill .18s ease}
 .lb{transition:opacity .25s}.lb.ok{opacity:0}
@@ -174,7 +181,7 @@ button:focus-visible{outline:4px solid #1E88E5;outline-offset:3px}
 </section>
 
 <style>
-.ovl{position:fixed;inset:0;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:20px;z-index:5}
+.ovl{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(10,20,40,.55);display:grid;place-items:center;padding:20px;z-index:5}
 .box{background:var(--paper);color:#1d2433;border-radius:30px;padding:26px 24px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.2)}
 .box h3{margin:6px 0 18px;font-size:clamp(32px,8vw,46px);line-height:1.05;font-weight:700}
 .box p{margin:0 0 18px;font-size:19px}
@@ -190,10 +197,10 @@ button:focus-visible{outline:4px solid #1E88E5;outline-offset:3px}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 <style>
-#trace{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "stage" "pick";background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#trace{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"bar" "stage" "pick";background:var(--bg);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #trace .bar{grid-area:bar}
 #tstage{grid-area:stage;margin:0 12px;background:#fff;border-radius:28px;box-shadow:0 6px 0 rgba(0,0,0,.16);overflow:hidden;position:relative}
-#tstage svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tstage svg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch-action:none}
 #tpick{grid-area:pick;display:grid;gap:10px;padding:12px 12px 16px;justify-items:center}
 .items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(100%,520px)}
 .it{position:relative;min-height:56px;border-radius:18px;border:3px solid #111;background:#fff;color:#111;font:700 28px/1 Fredoka,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.2)}
